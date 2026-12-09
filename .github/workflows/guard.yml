@@ -1,0 +1,12 @@
+name: Guard (no gallery upload)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_no_share.py

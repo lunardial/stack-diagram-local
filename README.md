@@ -1,5 +1,7 @@
 # stack-diagram
 
+> **This copy:** a private copy of [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram) with the public gallery upload removed (`share.py`, `site/` and the skill's share step). Diagrams never leave your machine; the network is used only to fetch icons. After merging from `upstream`, run `python tools/check_no_share.py`.
+
 [![Release](https://img.shields.io/github/v/release/caru-ini/stack-diagram)](https://github.com/caru-ini/stack-diagram/releases/latest)
 [![License](https://img.shields.io/github/license/caru-ini/stack-diagram)](LICENSE)
 [![skills.sh](https://skills.sh/b/caru-ini/stack-diagram)](https://skills.sh/caru-ini/stack-diagram)
@@ -89,9 +91,6 @@ The diagram is one HTML file with its fonts and logos inlined, so it renders any
   <img src="docs/html-page.png" alt="The docs chatbot diagram as an HTML page in a browser window, with a title, a short description, the diagram, a legend and a footer" width="100%">
 </picture>
 
-## Share it to the gallery
-
-After drawing, the agent offers once to post the diagram to the public gallery at https://stacks.caru.moe. It shows what will be public (the light and dark PNGs, an English title, the tech stack and a display name) and posts only after you say yes twice. Your prompt is never sent. A GitHub login is optional and never shown; it only lets you delete the post later. The site's source is in [`site/`](site).
 
 ## What you get
 
