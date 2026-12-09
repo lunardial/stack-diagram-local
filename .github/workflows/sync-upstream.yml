@@ -1,0 +1,110 @@
+# Weekly: if caru-ini/stack-diagram's main has new commits, merge them on the
+# `sync/upstream` branch and open (or update) a pull request. The gallery check
+# runs here, because pull requests opened with GITHUB_TOKEN don't trigger other
+# workflows. A merge conflict fails the run (GitHub emails you); forks have
+# issues turned off by default, so no issue is opened.
+name: Sync from upstream
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"   # Mondays 00:00 UTC (09:00 JST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: sync-upstream
+
+env:
+  UPSTREAM: https://github.com/caru-ini/stack-diagram.git
+  BRANCH: sync/upstream
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream
+        id: fetch
+        run: |
+          git remote add upstream "$UPSTREAM"
+          git fetch --no-tags upstream main
+          new=$(git rev-list --count HEAD..upstream/main)
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse --short upstream/main)" >> "$GITHUB_OUTPUT"
+          echo "upstream/main has $new commit(s) not in main"
+
+      - name: Merge upstream/main
+        id: merge
+        if: steps.fetch.outputs.new != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          if git merge --no-edit upstream/main; then
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only --diff-filter=U > conflicts.txt
+            git merge --abort
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check that the gallery upload is still gone
+        id: guard
+        if: steps.merge.outputs.conflict == 'false'
+        run: |
+          if python3 tools/check_no_share.py > guard.txt 2>&1; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+          cat guard.txt
+
+      - name: Open or update the pull request
+        if: steps.merge.outputs.conflict == 'false'
+        run: |
+          git push --force origin "$BRANCH"
+          if [ "${{ steps.guard.outputs.ok }}" = "true" ]; then
+            title="Sync upstream (${{ steps.fetch.outputs.sha }})"
+            verdict="Gallery check: **OK**, no upload code came back."
+          else
+            title="[CHECK FAILED] Sync upstream (${{ steps.fetch.outputs.sha }})"
+            verdict="Gallery check: **FAILED**. Upload code came back; remove it on this branch before merging."
+          fi
+          {
+            echo "$verdict"
+            echo
+            echo '```'
+            cat guard.txt
+            echo '```'
+            echo
+            echo "New upstream commits:"
+            echo
+            git log --format='- %h %s' main..upstream/main
+          } > body.md
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file body.md
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file body.md
+          fi
+
+      - name: Fail on a merge conflict
+        if: steps.merge.outputs.conflict == 'true'
+        run: |
+          {
+            echo "### Upstream sync needs a manual merge"
+            echo
+            echo "Merging caru-ini/stack-diagram main (${{ steps.fetch.outputs.sha }}) conflicts in:"
+            echo
+            sed 's/^/- /' conflicts.txt
+            echo
+            echo 'Merge by hand: `git fetch upstream && git merge upstream/main`, then `python tools/check_no_share.py`.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"
+          exit 1
