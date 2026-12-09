@@ -1,6 +1,6 @@
 # stack-diagram
 
-> **This copy:** a private copy of [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram) with the public gallery upload removed (`share.py`, `site/` and the skill's share step). Diagrams never leave your machine; the network is used only to fetch icons. After merging from `upstream`, run `python tools/check_no_share.py`.
+> **This fork:** a copy of [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram) with the public gallery upload removed (`share.py`, `site/` and the skill's share step). Diagrams never leave your machine; the network is used only to fetch icons. After merging from `upstream`, run `python tools/check_no_share.py`.
 
 [![Release](https://img.shields.io/github/v/release/caru-ini/stack-diagram)](https://github.com/caru-ini/stack-diagram/releases/latest)
 [![License](https://img.shields.io/github/license/caru-ini/stack-diagram)](LICENSE)
