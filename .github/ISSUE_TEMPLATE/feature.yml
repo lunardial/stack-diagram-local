@@ -1,5 +1,5 @@
 name: Feature
-description: A new feature, output format, or change to how diagrams or the gallery look.
+description: A new feature, output format, or change to how diagrams look.
 labels: [enhancement]
 body:
   - type: textarea

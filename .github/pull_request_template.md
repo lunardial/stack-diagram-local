@@ -1,31 +1,13 @@
-<!-- Read CONTRIBUTING.md first. Pull requests outside its rules are closed. -->
-
-## Kind
-
-<!-- Keep one. -->
-
-- Bug fix
-- Icons
-- Doc fix
-- Requested by a maintainer in #
+## What and why
 
 Issue: #
 
-## What and why
-
 ## How you checked it
 
-<!-- How you found the problem, what you ran, and what you saw. "Tests pass" is not evidence. Upload the light and dark PNG if a diagram looks different. -->
-
-## AI tools
-
-<!-- The harness and the model that wrote the code, or "None". -->
-
-Harness:
-Model:
+<!-- What you ran and what you saw. Attach light and dark PNGs if a diagram looks different. -->
 
 ## Checklist
 
-- [ ] I read every changed line.
-- [ ] This pull request fixes one problem and changes nothing else.
-- [ ] For `site/`: `pnpm check`, `pnpm check-types`, `pnpm test` and `pnpm build` pass.
+- [ ] `python3 tools/check_local.py` passes.
+- [ ] No vendor icons, packs or zips are added.
+- [ ] The skill's scripts still never touch the network.

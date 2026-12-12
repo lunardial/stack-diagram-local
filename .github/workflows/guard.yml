@@ -1,4 +1,4 @@
-name: Guard (no gallery upload)
+name: Guard (local only, no vendor icons)
 
 on:
   push:
@@ -9,4 +9,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: python3 tools/check_no_share.py
+      - run: python3 tools/check_local.py

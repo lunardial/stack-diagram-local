@@ -65,7 +65,7 @@
 @font-face { font-family:"JetBrains Mono"; font-style:normal; font-weight:100 800; font-display:swap;
   src:url(data:font/woff2;base64,%%FONT_JBM%%) format("woff2"); }
 /* JetBrains Mono reads cramped at 9.5–11px; open every mono label slightly */
-.kicker, .node .role, .el, .legend, .foot { letter-spacing: 0.04em; }
+.kicker, .node .role, .el, .legend { letter-spacing: 0.04em; }
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { overflow-x: clip; }
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); padding: var(--space-xl) var(--space-lg) var(--space-2xl); }
@@ -161,11 +161,6 @@ path.aws { stroke: var(--color-ink); stroke-width:1.6; fill:none; }
 .legend .sw.n { border-color: var(--color-neutral); border-top-width:1.4px; }
 .legend .sw.dash { border-top-style: dashed; }
 
-.foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-rule-2);
-  display:flex; justify-content:space-between; gap: var(--space-md); flex-wrap:wrap;
-  font-family: var(--font-mono); font-size:10px; color: var(--color-muted); }
-.foot a { color: inherit; text-decoration-color: var(--color-rule-2); text-underline-offset: 2px; }
-.foot a:hover { color: var(--color-accent); }
 </style>
 </head>
 <body>
@@ -184,7 +179,7 @@ path.aws { stroke: var(--color-ink); stroke-width:1.6; fill:none; }
 
     <!-- GROUPS ============================================================ -->
     <!-- sample: a warm vendor group and a tooling group (for a nested group use class "ga-nested").
-         group-label icon with a dark variant (fetch_icons saved <name>_dark):
+         group-label icon with a dark variant (pick_icons saved <name>_dark):
            <img class="lt" src="%%ICON_<name>%%" alt=""><img class="dk" src="%%ICON_<name>_dark%%" alt="">
          no dark variant but the mark has black parts: <img class="plate" ...>
          AWS groups: "group aws" (AWS Cloud), or add region | az | vpc | private | public
@@ -247,11 +242,6 @@ path.aws { stroke: var(--color-ink); stroke-width:1.6; fill:none; }
     <span><span class="sw"></span>request path</span>
     <span><span class="sw n"></span>internal</span>
     <span><span class="sw n dash"></span>dev / deploy</span>
-  </div>
-
-  <div class="foot">
-    <span><!-- FOOT-LEFT: author / one-liner --></span>
-    <span><!-- FOOT-RIGHT: icon sources actually used, from manifest.json, e.g. "icons: svgl / devicon / Lucide" --> · made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span>
   </div>
 
 </div>

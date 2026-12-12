@@ -5,13 +5,13 @@ Usage:
   python3 build.py DRAFT ICONDIR OUT [--fonts FONTSDIR]
 
 Replaces:
-  %%FONT_DISPLAY%%  base64 of FONTSDIR/Geist.woff2
-  %%FONT_JBM%%      base64 of FONTSDIR/JetBrainsMono.woff2
+  %%FONT_DISPLAY%%  Geist from FONTSDIR/fonts.json (base64 WOFF2)
+  %%FONT_JBM%%      JetBrains Mono from FONTSDIR/fonts.json
   %%ICON_<name>%%   data URI of ICONDIR/<name>.(svg|png|webp)
 
 Fails loudly if any %%...%% token is left unresolved.
 """
-import base64, pathlib, re, sys
+import base64, json, pathlib, re, sys
 
 MIME = {"svg": "image/svg+xml", "png": "image/png", "webp": "image/webp",
         "jpg": "image/jpeg", "jpeg": "image/jpeg"}
@@ -29,9 +29,10 @@ def main():
     html = draft.read_text(encoding="utf-8")
 
     if fontsdir:
-        for tok, fn in (("%%FONT_DISPLAY%%", "Geist.woff2"), ("%%FONT_JBM%%", "JetBrainsMono.woff2")):
+        fonts = json.loads((fontsdir / "fonts.json").read_text())
+        for tok, key in (("%%FONT_DISPLAY%%", "Geist"), ("%%FONT_JBM%%", "JetBrainsMono")):
             if tok in html:
-                html = html.replace(tok, b64(fontsdir / fn))
+                html = html.replace(tok, fonts[key])
 
     for f in sorted(icondir.iterdir()):
         if f.suffix.lstrip(".") not in MIME:

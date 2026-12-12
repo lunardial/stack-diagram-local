@@ -1,3 +1,5 @@
+# Push a tag like v1.0.0 to publish stack-diagram.zip. The zip holds only what the repository
+# holds: no vendor icon packs (users build those themselves, see the README).
 name: Release
 
 on:
@@ -13,10 +15,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check the repository is safe to publish
+        run: python3 tools/check_local.py
+
       # Claude apps expect stack-diagram/SKILL.md at the top of the zip
       - name: Package skill
         working-directory: skills
-        run: zip -r ../stack-diagram.zip stack-diagram
+        run: zip -r ../stack-diagram.zip stack-diagram -x '*/__pycache__/*'
+
+      - name: Make sure no vendor pack slipped in
+        run: |
+          if unzip -l stack-diagram.zip | grep -E 'assets/packs/(azure|aws|gcp)\.json'; then
+            echo "vendor pack in the release zip"; exit 1
+          fi
 
       - name: Create release
         run: gh release create "$GITHUB_REF_NAME" stack-diagram.zip --generate-notes

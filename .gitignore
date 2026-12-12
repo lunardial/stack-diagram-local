@@ -3,3 +3,12 @@ dist/
 __pycache__/
 .ruff_cache/
 .DS_Store
+
+# Vendor icon packs built by setup_icons.py from zips you downloaded. Never commit them.
+skills/stack-diagram/assets/packs/azure.json
+skills/stack-diagram/assets/packs/aws.json
+skills/stack-diagram/assets/packs/gcp.json
+# Vendor zips, skill packages built by tools/pack_skill.py
+*.zip
+__pycache__/
+dist/

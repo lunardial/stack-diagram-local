@@ -1,116 +1,75 @@
-# stack-diagram
+# stack-diagram-local
 
-> **This fork:** a copy of [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram) with the public gallery upload removed (`share.py`, `site/` and the skill's share step). Diagrams never leave your machine; the network is used only to fetch icons. After merging from `upstream`, run `python tools/check_no_share.py`.
+**English** | [日本語](docs/README.ja.md)
 
-[![Release](https://img.shields.io/github/v/release/caru-ini/stack-diagram)](https://github.com/caru-ini/stack-diagram/releases/latest)
-[![License](https://img.shields.io/github/license/caru-ini/stack-diagram)](LICENSE)
-[![skills.sh](https://skills.sh/b/caru-ini/stack-diagram)](https://skills.sh/caru-ini/stack-diagram)
+An agent skill that draws Azure, AWS and Google Cloud architecture diagrams with the vendors' official icons, and runs **fully offline**. Nothing it does opens a network connection, so it works in sandboxes that have none, such as the code sandbox of Microsoft 365 Copilot agents.
 
-**English** | [Español](docs/README.es.md) | [日本語](docs/README.ja.md) | [简体中文](docs/README.zh-CN.md) | [한국어](docs/README.ko.md)
+Derived from [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram) (MIT). The drawing engine is the same; this project differs in four ways:
 
-Describe your stack in a sentence. Get an architecture diagram with official logos.
+- **No network, ever.** The skill's scripts never connect anywhere. A guard in CI checks this on every push.
+- **Azure, AWS and Google Cloud only.** Their icons come from packs you build once from the official zip files you download yourself. Other products are drawn with a bundled pictogram and their name.
+- **No sharing.** There is no gallery, upload or publishing step.
+- **No footer** in the finished diagram.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.png">
-  <img src="docs/hero.png" alt="Architecture diagram: a user reaches Next.js on Vercel over HTTPS; Next.js calls a Hono API in the same Vercel deployment over RPC; Hono queries Neon over SQL and calls Clerk for sessions and Stripe for checkout; GitHub Actions deploys" width="100%">
-</picture>
+## How it works
 
-> Diagram our stack: Next.js and a Hono API on Vercel. Postgres on Neon, auth with Clerk, payments with Stripe. GitHub Actions deploys.
+| What | Where it comes from | In this repository? |
+| --- | --- | --- |
+| Drawing engine (template, `build.py`, `render_png.py`) | this repository | yes |
+| Fonts (Geist, JetBrains Mono) | bundled, SIL OFL 1.1 | yes |
+| Generic glyphs (user, browser, server...) | bundled, MIT | yes |
+| Lucide icons (about 100 common pictograms) | bundled, ISC | yes |
+| Azure icons | your own download from Microsoft | **no** |
+| AWS icons | your own download from AWS | **no** |
+| Google Cloud icons | your own download from Google | **no** |
+
+The vendors offer their icons for architecture diagrams and documentation and keep the other rights, so this repository never contains them. You download each package from its official page and `setup_icons.py` turns it into a pack inside your copy of the skill. Git ignores those packs, and the CI guard fails if one is ever committed.
+
+## Set up
+
+1. Get the skill: clone this repository, or download `stack-diagram.zip` from [Releases](https://github.com/lunardial/stack-diagram-local/releases/latest).
+2. Download the icon packages you need from the vendors' official pages. Read each vendor's terms there.
+
+   | Vendor | Official page | File to download |
+   | --- | --- | --- |
+   | Azure | [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/) | `Azure_Public_Service_Icons_V*.zip` |
+   | AWS | [AWS architecture icons](https://aws.amazon.com/architecture/icons/) | the icon package, `Icon-package_*.zip` |
+   | Google Cloud | [Google Cloud icons](https://cloud.google.com/icons) | `core-products-icons.zip` and `category-icons.zip` |
+
+3. Build the packs. Pass every zip you downloaded; the vendor is recognized from the contents.
+
+   ```bash
+   python3 skills/stack-diagram/scripts/setup_icons.py ~/Downloads/Azure_Public_Service_Icons_V*.zip
+   ```
+
+   This writes `skills/stack-diagram/assets/packs/azure.json` (and `aws.json`, `gcp.json` for the others). Only the service and product SVGs are packed, unchanged; the PDFs and slide decks in the zips are left out. Run it again when a vendor releases new icons.
+
+Skip any vendor you don't draw. When a diagram needs a pack that isn't there, the skill says so and draws that node with a pictogram meanwhile.
+
+## Use it with a coding agent
+
+Copy or link `skills/stack-diagram` into your agent's skills folder (for Claude Code, `~/.claude/skills/`), with the packs built in it. Then ask for a diagram:
+
+> Draw our Azure setup: Front Door in front of App Service in Japan East, App Service talks to Azure SQL Database and Key Vault through private endpoints in the VNet.
+
+The result is one self-contained HTML file (fonts and icons inlined, opens offline), plus light and dark PNGs if you ask. The skill can also write a React component.
+
+## Use it in a Microsoft 365 Copilot agent
+
+Agent skills in Microsoft 365 Copilot run their scripts in a sandbox without network, and a skill package may contain only certain file types (no `.svg` or `.woff2`) within size limits. This skill keeps every icon and font in JSON for that reason. To make the package:
 
 ```bash
-npx skills add caru-ini/stack-diagram
+python3 tools/pack_skill.py                 # writes dist/stack-diagram-skill.zip
 ```
 
-Works with Claude Code, Codex, Cursor and [other agents that support skills](https://agentskills.io). In the Claude apps, upload `stack-diagram.zip` from [Releases](https://github.com/caru-ini/stack-diagram/releases/latest) as a skill.
+`pack_skill.py` checks the package against those limits (file types, at most 350 files and 3 folder levels, 25 MB per file, 50 MB in all, `SKILL.md` under 20,000 characters) and lists which vendor packs it includes. Then add the zip as a skill to your agent in Agent Builder.
 
-## More examples
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/tooling-dark.png">
-        <img src="docs/tooling.png" alt="Monorepo tooling diagram: a developer pushes to GitHub Actions, which runs Turborepo and publishes to npm; inside the pnpm workspace, Lefthook runs Biome before each commit and Turborepo runs Biome and Vitest" width="100%">
-      </picture>
-      <p><b>Dev tooling, not just clouds</b></p>
-      <blockquote>Draw our monorepo tooling: a pnpm workspace with Turborepo, Biome, Vitest and Lefthook. GitHub Actions runs CI and publishes to npm.</blockquote>
-    </td>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/ai-dark.png">
-        <img src="docs/ai.png" alt="AI app diagram: a user asks Next.js on Vercel, which runs a vector search on Supabase pgvector and sends a prompt to Claude; Inngest syncs Notion docs every night and stores embeddings in Supabase" width="100%">
-      </picture>
-      <p><b>AI apps</b></p>
-      <blockquote>Draw our docs chatbot: Next.js on Vercel searches Supabase pgvector and answers with Claude. Inngest syncs Notion every night.</blockquote>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/aws-dark.png">
-        <img src="docs/aws.png" alt="AWS diagram: a user reaches CloudFront over HTTPS; CloudFront serves static paths from S3 and sends API paths to an ALB in a VPC's public subnet; the ALB forwards to Fargate in a private subnet, which queries RDS over SQL and uses ElastiCache as a cache" width="100%">
-      </picture>
-      <p><b>AWS, with AWS's own icons</b></p>
-      <blockquote>Draw our app on AWS: CloudFront in front of S3 and an ALB in a public subnet. Fargate, RDS and ElastiCache sit in a private subnet.</blockquote>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/gcp-dark.png">
-        <img src="docs/gcp.png" alt="Google Cloud diagram: a user reaches Cloud Load Balancing over HTTPS; the load balancer serves static paths from Cloud Storage and sends API paths to GKE in one region of a VPC; GKE queries Cloud SQL over SQL and uses Memorystore as a cache" width="100%">
-      </picture>
-      <p><b>Google Cloud, with Google's own icons</b></p>
-      <blockquote>Draw our app on Google Cloud: a global load balancer in front of Cloud Storage and GKE. GKE, Cloud SQL and Memorystore run in one region of a VPC.</blockquote>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/azure-dark.png">
-        <img src="docs/azure.png" alt="Azure diagram: a user reaches Azure Front Door over HTTPS; Front Door serves static paths from Azure Blob Storage and sends API paths to Azure App Service in the Japan East region; App Service queries Azure SQL Database over SQL and uses Azure Managed Redis as a cache, both through private endpoints in a virtual network" width="100%">
-      </picture>
-      <p><b>Azure, with Microsoft's own icons</b></p>
-      <blockquote>Draw our app on Azure: Front Door in front of Blob Storage and App Service. App Service reaches Azure SQL and Managed Redis through private endpoints in a VNet.</blockquote>
-    </td>
-  </tr>
-</table>
-
-## Light and dark
-
-Every diagram is rendered in both themes. Tiles stay white so logos keep their own colors, and group labels switch to the brand's dark-theme logo.
-
-<img src="docs/light-dark.png" alt="The monorepo tooling diagram cut diagonally: light theme on the upper left, dark theme on the lower right" width="100%">
-
-## Share it as an artifact
-
-The diagram is one HTML file with its fonts and logos inlined, so it renders anywhere without a network. Publish it as a Claude artifact and share the link, or drop it into a repo or wiki. The PNGs and the React component are rendered from the same file.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/html-page-dark.png">
-  <img src="docs/html-page.png" alt="The docs chatbot diagram as an HTML page in a browser window, with a title, a short description, the diagram, a legend and a footer" width="100%">
-</picture>
-
-
-## What you get
-
-- **Official logos, fetched for you.** From [svgl](https://svgl.app), then [devicon](https://devicon.dev), then [gilbarbara/logos](https://github.com/gilbarbara/logos), or the brand's own repository. AWS, Google Cloud, Azure, Kubernetes and CNCF project icons come from each vendor's own package: [AWS](https://aws.amazon.com/architecture/icons/), [Google Cloud](https://cloud.google.com/icons), [Azure](https://learn.microsoft.com/en-us/azure/architecture/icons/), [Kubernetes](https://github.com/kubernetes/community/tree/master/icons), [CNCF](https://github.com/cncf/artwork). Databricks has no icon package, so Databricks product icons are its own artwork from databricks.com, found through the community [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons) catalog. Tencent Cloud icons come from [its own icon library](https://cloud.tencent.com/act/event/icons), and Alibaba Cloud icons from its design center's [collection on iconfont.cn](https://www.iconfont.cn/collections/detail?cid=21408), since Alibaba publishes no package. Never recolored or redrawn.
-- **No arrows through text.** Lines are routed around labels, and the agent renders the diagram and checks it before handing it over.
-- **The format you need.** A self-contained HTML file (default), PNG, a dependency-free React component, or an Artifact.
-
-Requires Python 3.9+ and network access for the logos. PNG export uses Playwright with Chromium.
-
-## Star history
-
-<a href="https://www.star-history.com/?repos=caru-ini%2Fstack-diagram&type=date&legend=top-left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=caru-ini/stack-diagram&type=date&theme=dark&legend=top-left">
-    <img src="https://api.star-history.com/chart?repos=caru-ini/stack-diagram&type=date&legend=top-left" alt="Chart of GitHub stars for caru-ini/stack-diagram over time" width="100%">
-  </picture>
-</a>
+**The zip contains the vendor icons you packed.** Keep it inside your own organization and never publish it, and make sure that where you upload it fits each vendor's terms. That decision is yours.
 
 ## Licenses and trademarks
 
-- Code and docs: MIT — see `LICENSE`.
-- Bundled fonts: SIL Open Font License 1.1 — see `skills/stack-diagram/assets/fonts/`.
-- Logos are **not** bundled with the skill. They are downloaded at build time from [svgl](https://svgl.app), [devicon](https://devicon.dev) (MIT), [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0), [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/), [Google Cloud product icons](https://cloud.google.com/icons), [Azure icons](https://learn.microsoft.com/en-us/azure/architecture/icons/), [Kubernetes Community Icons](https://github.com/kubernetes/community/tree/master/icons) (Apache-2.0 / CC-BY-4.0), [CNCF Artwork](https://github.com/cncf/artwork) (Linux Foundation trademark usage guidelines), Databricks artwork from databricks.com through [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons) (the catalog is MIT and unofficial, not endorsed by Databricks; the artwork remains Databricks'), [Tencent Cloud product icons](https://cloud.tencent.com/act/event/icons), Alibaba Cloud product icons from the Alibaba Cloud design center's [iconfont collection](https://www.iconfont.cn/collections/detail?cid=21408), and [Lucide](https://lucide.dev) (ISC), or from the brand's own site or repository. The example images in `docs/` show third-party logos. All brand names and logos are trademarks of their respective owners; their use in a diagram does not imply endorsement. The scripts never recolor or alter a logo. Microsoft permits the Azure icons in architecture diagrams, training materials and documentation.
+- Code and docs: MIT, see [`LICENSE`](LICENSE). Derived from caru-ini/stack-diagram, whose copyright notice is kept.
+- Fonts: SIL Open Font License 1.1, see `skills/stack-diagram/assets/fonts/`.
+- Lucide icons: ISC (some MIT, via Feather), see `skills/stack-diagram/assets/packs/LICENSE-lucide.txt`.
+- Azure, AWS and Google Cloud icons are not part of this repository. They belong to Microsoft, Amazon Web Services and Google, and you obtain them under each vendor's terms. Microsoft permits its icons in architecture diagrams, training materials and documentation, and asks that they not be cropped, flipped, rotated or distorted; the skill never changes an icon.
+- All product names and logos are trademarks of their owners. Their use in a diagram does not imply endorsement, and this project is not affiliated with or endorsed by Microsoft, Amazon Web Services or Google.
