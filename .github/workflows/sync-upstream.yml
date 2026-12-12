@@ -1,8 +1,11 @@
 # Weekly: if caru-ini/stack-diagram's main has new commits, merge them on the
 # `sync/upstream` branch and open (or update) a pull request. The gallery check
 # runs here, because pull requests opened with GITHUB_TOKEN don't trigger other
-# workflows. A merge conflict fails the run (GitHub emails you); forks have
-# issues turned off by default, so no issue is opened.
+# workflows. Conflicts on files this fork deleted (site/, share.py) are resolved
+# by keeping them deleted (tools/merge_upstream.sh); any other conflict fails the
+# run (GitHub emails you). Forks have issues turned off by default, so no issue
+# is opened. Merge the pull request with a merge commit, not a squash, so main
+# keeps upstream's history and release-follow-upstream.yml can see its tags.
 name: Sync from upstream
 
 on:
@@ -46,11 +49,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
-          if git merge --no-edit upstream/main; then
+          if tools/merge_upstream.sh --abort upstream/main; then
             echo "conflict=false" >> "$GITHUB_OUTPUT"
           else
-            git diff --name-only --diff-filter=U > conflicts.txt
-            git merge --abort
             echo "conflict=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -83,9 +84,21 @@ jobs:
             cat guard.txt
             echo '```'
             echo
+            if [ -s auto-resolved.txt ]; then
+              echo "Kept deleted (upstream changed or added these gallery files):"
+              echo
+              echo '<details><summary>'"$(wc -l < auto-resolved.txt)"' file(s)</summary>'
+              echo
+              sed 's/^/- `/; s/$/`/' auto-resolved.txt
+              echo
+              echo '</details>'
+              echo
+            fi
             echo "New upstream commits:"
             echo
             git log --format='- %h %s' main..upstream/main
+            echo
+            echo 'Merge with **Create a merge commit** (not squash), so the next sync and the release see upstream history.'
           } > body.md
           pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
           if [ -n "$pr" ]; then
@@ -104,7 +117,7 @@ jobs:
             echo
             sed 's/^/- /' conflicts.txt
             echo
-            echo 'Merge by hand: `git fetch upstream && git merge upstream/main`, then `python tools/check_no_share.py`.'
+            echo 'Merge by hand: `git fetch upstream && tools/merge_upstream.sh` (it keeps site/ and share.py deleted and leaves the files above to resolve), resolve them, then `python tools/check_no_share.py`.'
           } >> "$GITHUB_STEP_SUMMARY"
           cat "$GITHUB_STEP_SUMMARY"
           exit 1

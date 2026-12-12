@@ -23,6 +23,17 @@ for path in skill.rglob("*"):
             line = text.count("\n", 0, m.start()) + 1
             problems.append(f"{path.relative_to(root)}:{line}: {m.group(0)}")
 
+# READMEs: the gallery section (translations come from upstream with it).
+# README.md names share.py in its fork note, so only the gallery URL and the
+# link to site/ count here.
+doc_pattern = re.compile(r"stacks\.caru\.moe|\]\((?:\.\./)?site/?\)", re.I)
+for path in [root / "README.md", *sorted((root / "docs").glob("*.md"))]:
+    if path.is_file():
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for m in doc_pattern.finditer(text):
+            line = text.count("\n", 0, m.start()) + 1
+            problems.append(f"{path.relative_to(root)}:{line}: {m.group(0)}")
+
 if problems:
     print("Gallery upload found again:")
     print("\n".join("  " + p for p in problems))
