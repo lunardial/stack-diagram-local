@@ -15,7 +15,7 @@ Derived from [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram)
 
 | What | Where it comes from | In this repository? |
 | --- | --- | --- |
-| Drawing engine (template, `build.py`, `render_png.py`) | this repository | yes |
+| Drawing engine (template, `build.py`, `render_png.py`, `to_drawio.py`) | this repository | yes |
 | Fonts (Geist, JetBrains Mono) | bundled, SIL OFL 1.1 | yes |
 | Generic glyphs (user, browser, server...) | bundled, MIT | yes |
 | Lucide icons (about 100 common pictograms) | bundled, ISC | yes |
@@ -52,7 +52,11 @@ Copy or link `skills/stack-diagram` into your agent's skills folder (for Claude 
 
 > Draw our Azure setup: Front Door in front of App Service in Japan East, App Service talks to Azure SQL Database and Key Vault through private endpoints in the VNet.
 
-The result is one self-contained HTML file (fonts and icons inlined, opens offline), plus light and dark PNGs if you ask. The skill can also write a React component.
+The result is one self-contained HTML file (fonts and icons inlined, opens offline), plus light and dark PNGs if you ask. The skill can also write a React component, or a draw.io file to edit by hand in draw.io Desktop or the VS Code draw.io extension (fonts and icons embedded, so it opens offline too).
+
+It can also draw the system in a repository. It reads the infra config (Bicep, CloudFormation, Terraform...), the dependencies, the CI workflows and the environment variable names, and tells you which services it left out:
+
+> Draw the architecture of this repo.
 
 ## Use it in a Microsoft 365 Copilot agent
 

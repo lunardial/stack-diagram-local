@@ -1,20 +1,20 @@
 ---
 name: stack-diagram
-description: "Create cloud-architecture diagrams of Azure, AWS and Google Cloud systems, tech stacks and service topologies with the vendors' official icons, grouped containers and clean orthogonal arrows, delivered as self-contained HTML, a PNG image, a React/TSX component, or a live artifact. Works fully offline. Use this skill whenever the user asks for an architecture / system / stack / infra diagram, a cloud topology, or wants services arranged into a picture of how they connect, in any language, even if they don't name an output format."
+description: "Create cloud-architecture diagrams of Azure, AWS and Google Cloud systems, tech stacks and service topologies with the vendors' official icons, grouped containers and clean orthogonal arrows, delivered as self-contained HTML, a PNG image, a React/TSX component, an editable draw.io file, or a live artifact. Works fully offline. Use this skill whenever the user asks for an architecture / system / stack / infra diagram (including one of an existing codebase), a cloud topology, or wants services arranged into a picture of how they connect, in any language, even if they don't name an output format."
 license: MIT (see LICENSE); bundled fonts are SIL OFL 1.1; bundled Lucide icons are ISC
-compatibility: Python 3.9+, no network access needed. PNG output needs Playwright with Chromium.
+compatibility: Python 3.9+, no network access needed. PNG and draw.io output need Playwright with Chromium.
 ---
 
 # stack-diagram
 
-Produces engineering-drawing-style architecture diagrams: official icons on white tiles, labeled group boxes (like cloud-vendor VPC diagrams), orthogonal arrows with monospace labels, on a cool graph-paper background. One self-contained HTML file is the source of truth; PNG / TSX / artifact are derived from it.
+Produces engineering-drawing-style architecture diagrams: official icons on white tiles, labeled group boxes (like cloud-vendor VPC diagrams), orthogonal arrows with monospace labels, on a cool graph-paper background. One self-contained HTML file is the source of truth; PNG / TSX / draw.io / artifact are derived from it.
 
 **Everything runs offline.** No script opens a network connection. Icons come from packs inside the skill: generic glyphs and Lucide icons are bundled, and the Azure, AWS and Google Cloud packs are built once by the user from the vendors' own zip files (`scripts/setup_icons.py`, see the README). Never try to download an icon, a font or a library, and never offer to.
 
 ## Requirements
 
 - Python 3.9+, standard library only
-- Playwright + Chromium for `render_png.py` (often preinstalled; it renders a local file and needs no network)
+- Playwright + Chromium for `render_png.py` and `to_drawio.py` (often preinstalled; they open a local file and need no network)
 - The vendor packs the diagram needs in `assets/packs/` (`azure.json`, `aws.json`, `gcp.json`). If one is missing, `pick_icons.py` says so: tell the user which pack is missing and draw that node with a Lucide pictogram and its full name meanwhile. Don't stop the diagram.
 
 ## Workflow
@@ -38,6 +38,8 @@ From the user's list of technologies/services, decide:
   - neutral dashed = dev-time / deploy-time relationships (CI, IaC deploy)
 
 If the user gave only a flat list of services, infer sensible groups and flows from what they are. Only ask when a service is ambiguous enough that the diagram would be wrong either way.
+
+When the user asks for the architecture of a codebase (or you are working in one), draw what it runs, not what a one-line description implies. Everything you need is in the files: read them, never query the live cloud account for it. Find the services in the infra and deploy config (Bicep and ARM templates, `azure.yaml`, CloudFormation, SAM and CDK, Terraform, `app.yaml`, `cloudbuild.yaml`, `Dockerfile`, `docker-compose.yml`, Kubernetes manifests), the dependency manifests (`package.json`, `pyproject.toml`, `go.mod`, `*.csproj`, `pom.xml`...; an Azure, AWS or Google Cloud SDK names the service it talks to), the CI workflows, and the environment variable names in `.env.example` or the config code (never read the values in `.env`). Every SDK and every service URL or API key is a node to draw or to leave out on purpose; monitoring, secrets, identity, queues and email are the ones most often missed. In a monorepo, each app that deploys on its own is its own node. Services outside the three clouds follow the pictogram rule in Step 2. In the reply, list what you found but left out, so the user can ask for it.
 
 ## Step 2: Icons
 
@@ -96,6 +98,7 @@ If the diagram contains Japanese text, the render host needs a Japanese font, or
 
 Checklist while looking at it:
 - No arrow crosses label text; no arrowhead lands inside text
+- Edges sharing one face of a node sit 16px apart, centered on the face
 - Edge labels readable (they have a paper-colored halo; confirm it's working)
 - Every icon visible (white-on-white is the classic failure, fixed with a dark tile), including group-label icons in the dark render
 - Group labels sit in their group's top-left corner, clear of nodes and edges; each group's left and right padding match
@@ -108,6 +111,7 @@ Fix and re-render until clean. This loop is cheap; shipping a diagram with overl
 - **HTML** (default): the built file itself. Self-contained, works offline.
 - **PNG**: always produced by screenshotting the built HTML with headless Chromium (`render_png.py`, `--scale 2` for crisp text), never by drawing a separate image with matplotlib/PIL or an SVG rasterizer: the HTML is the single source of truth. By default the script emits BOTH themes (`out.png` light + `out-dark.png`) with square corners; deliver both unless the user asked for one. `--single` captures the document as authored. Target `.canvas` for just the diagram, `--full-page` for the whole page. Where the host can't return an HTML file, deliver the PNGs.
 - **TSX**: convert per `references/tsx.md` (self-contained React component, no deps).
+- **draw.io**, when the user wants to edit the diagram by hand: `python3 scripts/to_drawio.py out.html out.drawio`. It reads the built HTML in headless Chromium and keeps the groups, icons, labels and both themes; arrows stay attached, so moving a node in draw.io drags its arrows along. The fonts are embedded, so the file loads nothing from the network. The user opens it in draw.io Desktop or the VS Code draw.io extension, both of which work offline; don't send them to the online editor. Only straight path segments (`M`, `L`, `H`, `V`) convert. draw.io can't swap an icon per theme, so where the HTML uses an `lt`/`dk` pair, the light one gets a white backing in dark mode. To check the result, rely on the Step 5 render of the HTML; never open the file in a website.
 - **Artifact** (where the environment offers an artifact or page-publishing tool): publish the built HTML with that tool. Everything is already inlined, so a sandbox without network is no problem.
 
 If several formats are requested, build the HTML once and derive the rest from it.

@@ -15,7 +15,7 @@ Azure・AWS・Google Cloud の構成図を、各社の公式アイコンで描�
 
 | もの | 出どころ | このリポジトリに含むか |
 | --- | --- | --- |
-| 描画の仕組み（テンプレート、`build.py`、`render_png.py`） | このリポジトリ | 含む |
+| 描画の仕組み（テンプレート、`build.py`、`render_png.py`、`to_drawio.py`） | このリポジトリ | 含む |
 | フォント（Geist、JetBrains Mono） | 同梱、SIL OFL 1.1 | 含む |
 | 汎用アイコン（利用者、ブラウザ、サーバーなど） | 同梱、MIT | 含む |
 | Lucide アイコン（よく使うもの約100個） | 同梱、ISC | 含む |
@@ -52,7 +52,11 @@ Azure・AWS・Google Cloud の構成図を、各社の公式アイコンで描�
 
 > Azure の構成を描いて：Japan East の App Service の前段に Front Door。App Service は VNet 内のプライベートエンドポイント経由で Azure SQL Database と Key Vault につなぐ。
 
-結果はひとつの自己完結した HTML ファイルです（フォントとアイコンを埋め込み済みで、オフラインで開けます）。頼めばライト・ダークの PNG も作り、React コンポーネントにもできます。
+結果はひとつの自己完結した HTML ファイルです（フォントとアイコンを埋め込み済みで、オフラインで開けます）。頼めばライト・ダークの PNG も作り、React コンポーネントにもできます。手で直したいときは draw.io ファイルも作れます。draw.io のデスクトップ版か VS Code の draw.io 拡張で開いてください（フォントとアイコンは埋め込み済みなので、これもオフラインで開けます）。
+
+リポジトリの構成図も描けます。インフラ設定（Bicep、CloudFormation、Terraform など）、依存関係、CI、環境変数の名前を読み取り、図に入れなかったサービスは一覧で伝えます。
+
+> このリポジトリの構成図を描いて。
 
 ## Microsoft 365 Copilot のエージェントで使う
 
