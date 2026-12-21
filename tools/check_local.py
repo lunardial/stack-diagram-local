@@ -4,7 +4,8 @@
 Checks:
   1. No vendor icons are tracked: no Azure/AWS/Google Cloud pack, no .svg/.woff2/.zip in the skill.
   2. Bundled packs are only the freely licensed ones (generic, lucide).
-  3. The skill's scripts never use the network (no network modules, no URL fetching).
+  3. The skill's scripts never use the network (no network modules, no URL fetching), and the
+     draw.io exporter writes no URL into its files.
   4. The template and references load nothing from the network.
   5. No gallery or upload code (share.py, site/, the gallery URL).
   6. SKILL.md stays under 20,000 characters.
@@ -55,6 +56,13 @@ for p in sorted((skill / "scripts").glob("*.py")):
         problems.append(f"{rel(p)}:{text.count(chr(10), 0, m.start()) + 1}: imports {m.group(1)} (no network code)")
     for m in NET_CALL.finditer(text):
         problems.append(f"{rel(p)}:{text.count(chr(10), 0, m.start()) + 1}: {m.group(0)} (no network code)")
+
+# 3b. a .drawio file loads what it links to when it is opened, so the exporter may not contain any URL
+p = skill / "scripts" / "to_drawio.py"
+if p.exists():
+    text = p.read_text(encoding="utf-8")
+    for m in re.finditer(r"https?://[^\s\"')]*", text):
+        problems.append(f"{rel(p)}:{text.count(chr(10), 0, m.start()) + 1}: {m.group(0)} (embed it, a .drawio file must load nothing)")
 
 # 4. nothing in the template loads from the network (xmlns declarations are names, not fetches)
 URL = re.compile(r"(?:https?:)?//[A-Za-z0-9.-]+\.[A-Za-z]{2,}[^\s\"'<>)]*")
