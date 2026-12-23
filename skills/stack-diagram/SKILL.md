@@ -2,7 +2,7 @@
 name: stack-diagram
 description: "Create cloud-architecture diagrams of Azure, AWS and Google Cloud systems, tech stacks and service topologies with the vendors' official icons, grouped containers and clean orthogonal arrows, delivered as self-contained HTML, a PNG image, a React/TSX component, an editable draw.io file, or a live artifact. Works fully offline. Use this skill whenever the user asks for an architecture / system / stack / infra diagram (including one of an existing codebase), a cloud topology, or wants services arranged into a picture of how they connect, in any language, even if they don't name an output format."
 license: MIT (see LICENSE); bundled fonts are SIL OFL 1.1; bundled Lucide icons are ISC
-compatibility: Python 3.9+, no network access needed. PNG and draw.io output need Playwright with Chromium.
+compatibility: Python 3.9+, no network access needed. PNG and draw.io output need Playwright with Chromium, Chrome or Edge.
 ---
 
 # stack-diagram
@@ -105,6 +105,8 @@ Checklist while looking at it:
 - Nothing sticks out of its group box; nothing clipped at the canvas edge
 
 Fix and re-render until clean. This loop is cheap; shipping a diagram with overlapping text is not.
+
+**No browser** (the script prints `NO BROWSER`): in a sandbox without network, such as Microsoft 365 Copilot's, don't try to install one, and don't draw a substitute image with another tool. Check the draft by arithmetic instead: list every node box, group box and edge segment and test them against the rules in `references/geometry.md`. Then deliver the HTML and say that it wasn't checked visually and that PNG and draw.io output aren't available there. On the user's own machine, tell them the setup command from the script's docstring and let them run it.
 
 ## Step 6: Deliver
 

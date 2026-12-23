@@ -31,7 +31,18 @@ def launch(p):
         os.environ["LD_LIBRARY_PATH"] = ":".join(
             lib_dirs + [os.environ.get("LD_LIBRARY_PATH", "")]).rstrip(":")
     # headless Chromium hints glyph advances to whole pixels by default: uneven letter spacing
-    return p.chromium.launch(args=["--no-sandbox", "--font-render-hinting=none"])
+    # the last two keep the browser itself offline: Chrome and Edge otherwise contact their vendor
+    args = ["--no-sandbox", "--font-render-hinting=none",
+            "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"]
+    # Playwright's own Chromium first, then a Chrome or Edge that is already installed
+    errors = []
+    for channel in (None, "chrome", "msedge"):
+        try:
+            return p.chromium.launch(args=args, channel=channel)
+        except Exception as e:
+            errors.append(f"  {channel or 'chromium'}: {str(e).strip().splitlines()[0]}")
+    sys.exit("NO BROWSER: could not start Chromium, Chrome or Edge.\n" + "\n".join(errors) +
+             "\nThe built HTML is still complete. See \"No browser\" in SKILL.md, Step 5.")
 
 def main():
     args = sys.argv[1:]
@@ -64,7 +75,8 @@ def main():
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        sys.exit("playwright not installed — see setup notes in this script's docstring")
+        sys.exit("NO BROWSER: playwright not installed (setup notes in this script's docstring).\n"
+                 "The built HTML is still complete. See \"No browser\" in SKILL.md, Step 5.")
 
     def shoot(page, path):
         if full:

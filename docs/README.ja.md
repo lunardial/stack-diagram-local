@@ -58,7 +58,23 @@ Azure・AWS・Google Cloud の構成図を、各社の公式アイコンで描�
 
 > このリポジトリの構成図を描いて。
 
-## Microsoft 365 Copilot のエージェントで使う
+### GitHub Copilot
+
+VS Code のエージェントモード、Copilot CLI、Copilot cloud agent で使えます。パックを作った状態のフォルダを、次のどちらかにコピーします。
+
+| 使う範囲 | 置き場所 |
+| --- | --- |
+| 自分のすべてのプロジェクト（自分のマシンだけ） | `~/.copilot/skills/stack-diagram/` |
+| ひとつのリポジトリ | `.github/skills/stack-diagram/` |
+
+```bash
+mkdir -p ~/.copilot/skills
+cp -r skills/stack-diagram ~/.copilot/skills/
+```
+
+あとはエージェントモードで図を頼むか、`/stack-diagram` と入力します。プロンプトと Copilot が読んだファイルは Copilot のモデルに送られます。オフラインで動くのはスキルのスクリプトだけです。リポジトリに置く場合、公開リポジトリにはベンダーのパックをコミットしないでください。
+
+## Microsoft 365 Copilot で使う
 
 Microsoft 365 Copilot のエージェントのスキルは、ネットにつながらないサンドボックスでスクリプトを実行します。スキルのパッケージに入れられるファイルの種類（`.svg` や `.woff2` は不可）と大きさにも制限があります。このスキルがアイコンもフォントも JSON で持っているのはそのためです。パッケージは次のコマンドで作ります。
 
@@ -66,7 +82,12 @@ Microsoft 365 Copilot のエージェントのスキルは、ネットにつな�
 python3 tools/pack_skill.py                 # dist/stack-diagram-skill.zip ができる
 ```
 
-`pack_skill.py` は、ファイルの種類、ファイル数（350以下）、フォルダの深さ（3以下）、1ファイル25 MB・全体50 MB、`SKILL.md` が20,000文字未満、という制限を満たしているかを確認し、含めたパックを一覧で表示します。できた zip を、Agent Builder でエージェントのスキルとして追加してください。
+`pack_skill.py` は、ファイルの種類、ファイル数（350以下）、フォルダの深さ（3以下）、1ファイル25 MB・全体50 MB、`SKILL.md` が20,000文字未満、という制限を満たしているかを確認し、含めたパックを一覧で表示します。できた zip は、次のどちらかにアップロードします。
+
+- **エージェント**：Agent Builder の **Configure** > **Skills** > **Add**
+- **自分の Copilot Chat**：**Plugins** > **Add** > **Upload**（Microsoft Copilot (Premium) が必要）
+
+Releases の `stack-diagram.zip` ではなく、この zip を使ってください。Copilot では `SKILL.md` が zip の直下にある必要があります。サンドボックスでブラウザを起動できない場合、できるのは HTML だけで、PNG と draw.io ファイルは作れません。
 
 **この zip には、パックにしたベンダーのアイコンが入っています。** 自分の組織の中だけで使い、公開しないでください。アップロード先が各社の利用条件に合っているかは、利用者自身で判断してください。
 
