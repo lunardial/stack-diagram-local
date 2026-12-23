@@ -58,7 +58,23 @@ It can also draw the system in a repository. It reads the infra config (Bicep, C
 
 > Draw the architecture of this repo.
 
-## Use it in a Microsoft 365 Copilot agent
+### GitHub Copilot
+
+Works with agent mode in VS Code, the Copilot CLI and the Copilot cloud agent. Copy the folder, with the packs built in it, to one of these places:
+
+| Where | Path |
+| --- | --- |
+| All your projects (your machine only) | `~/.copilot/skills/stack-diagram/` |
+| One repository | `.github/skills/stack-diagram/` |
+
+```bash
+mkdir -p ~/.copilot/skills
+cp -r skills/stack-diagram ~/.copilot/skills/
+```
+
+Then ask for a diagram in agent mode, or type `/stack-diagram`. Your prompt and the files Copilot reads still go to Copilot's model; only the skill's scripts are offline. If you put the skill in a repository, don't commit the vendor packs to a public one.
+
+## Use it in Microsoft 365 Copilot
 
 Agent skills in Microsoft 365 Copilot run their scripts in a sandbox without network, and a skill package may contain only certain file types (no `.svg` or `.woff2`) within size limits. This skill keeps every icon and font in JSON for that reason. To make the package:
 
@@ -66,7 +82,12 @@ Agent skills in Microsoft 365 Copilot run their scripts in a sandbox without net
 python3 tools/pack_skill.py                 # writes dist/stack-diagram-skill.zip
 ```
 
-`pack_skill.py` checks the package against those limits (file types, at most 350 files and 3 folder levels, 25 MB per file, 50 MB in all, `SKILL.md` under 20,000 characters) and lists which vendor packs it includes. Then add the zip as a skill to your agent in Agent Builder.
+`pack_skill.py` checks the package against those limits (file types, at most 350 files and 3 folder levels, 25 MB per file, 50 MB in all, `SKILL.md` under 20,000 characters) and lists which vendor packs it includes. Then upload the zip in one of two places:
+
+- **An agent**: in Agent Builder, **Configure** > **Skills** > **Add**.
+- **Your own Copilot Chat**: **Plugins** > **Add** > **Upload** (needs Microsoft Copilot (Premium)).
+
+Use this zip, not `stack-diagram.zip` from Releases: Copilot needs `SKILL.md` at the root of the zip. If the sandbox can't start a browser, you get the HTML only, without PNG or draw.io files.
 
 **The zip contains the vendor icons you packed.** Keep it inside your own organization and never publish it, and make sure that where you upload it fits each vendor's terms. That decision is yours.
 
