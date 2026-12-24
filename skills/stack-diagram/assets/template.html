@@ -30,7 +30,7 @@
   /* JP glyphs: name JP faces explicitly — bare sans-serif fallback on Linux picks Chinese-variant CJK */
   --font-display: "Geist", "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: "JetBrains Mono", "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", ui-monospace, "SF Mono", Menlo, monospace;
   --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
   --radius-card: 10px; --radius-tile: 12px;
   /* translucent veil behind node label text: matches paper on plain canvas, blends into
@@ -185,6 +185,8 @@ path.aws { stroke: var(--color-ink); stroke-width:1.6; fill:none; }
          AWS groups: "group aws" (AWS Cloud), or add region | az | vpc | private | public
          Google Cloud groups: "group gcp", or add region | vpc | subnet | zone
          Azure groups: "group azure", or add rg | region | vnet | subnet | zone
+         every group is a direct child of .canvas, also one drawn inside another: all coordinates are measured
+         from the canvas, and a <div> inside a group's <div> would be shifted. Outer groups come first
          geometry rules: references/geometry.md -->
     <div class="group ga" style="left:252px; top:60px; width:325px; height:210px;">
       <div class="g-label"><img src="%%ICON_vendor%%" alt="">Vendor Cloud</div>

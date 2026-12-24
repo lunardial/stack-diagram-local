@@ -44,6 +44,28 @@ The vendors offer their icons for architecture diagrams and documentation and ke
 
    This writes `skills/stack-diagram/assets/packs/azure.json` (and `aws.json`, `gcp.json` for the others). Only the service and product SVGs are packed, unchanged; the PDFs and slide decks in the zips are left out. Run it again when a vendor releases new icons.
 
+<details>
+<summary>Azure from the command line</summary>
+
+The download page asks you to agree to Microsoft's terms first, and a command skips that step, so read them [there](https://learn.microsoft.com/azure/architecture/icons/) before you run this. In short: the icons are for architecture diagrams, training materials and documentation; don't crop, flip or rotate them, and don't use them for your own product.
+
+```powershell
+# Windows (PowerShell)
+$zip = "$HOME\Downloads\Azure_Public_Service_Icons_V25.zip"
+curl.exe -fL -o $zip https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip
+python skills/stack-diagram/scripts/setup_icons.py $zip
+```
+
+```bash
+# macOS / Linux
+curl -fL -o ~/Downloads/Azure_Public_Service_Icons_V25.zip https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip
+python3 skills/stack-diagram/scripts/setup_icons.py ~/Downloads/Azure_Public_Service_Icons_V25.zip
+```
+
+V25 was current in December 2026. If the address no longer works, take the new version number from the download page.
+
+</details>
+
 Skip any vendor you don't draw. When a diagram needs a pack that isn't there, the skill says so and draws that node with a pictogram meanwhile.
 
 ## Use it with a coding agent

@@ -12,9 +12,13 @@ All three vendors offer their icons for architecture diagrams and documentation.
 
 **Drawing.** Microsoft's own diagram style is deliberately not copied: icons go on the normal white tile, and edges and the legend stay as usual. Groups use the template's `group azure` for Azure (with `azure` as the label icon), plus `rg`, `region`, `vnet`, `subnet` or `zone`; a `vnet` or `subnet` label carries its icon (`vnet:azure/vnet`, `subnet:azure/subnet`).
 
+- Draw the outer `group azure` labeled `Microsoft Azure`, with the `azure` mark, around everything that runs in Azure; the region is a second group inside its area, labeled with the region's name and no icon. If the user named no region, leave that group out; never write a placeholder.
 - A VNet belongs to one region, so it goes inside the region.
 - Global services like Front Door stay outside the region.
 - App Service sits outside the VNet unless it runs in an App Service Environment. A PaaS service reached through a private endpoint can sit inside the VNet with `private endpoint` as its role.
+- App Service or Functions with VNet integration: put a node `VNet integration` (`azure/subnet`, role `outbound`) in the integration subnet and run the path through it: app -> VNet integration -> each private endpoint -> its service. Never leave the subnet empty or stop the path there.
+- Application Gateway runs in a subnet of its own in the VNet: draw it there, next to the subnet of what it serves.
+- VNet peering works both ways: an arrowhead at each end.
 - Widen a node whose full name would wrap (`left:<centerX-76>px; width:152px`).
 
 ## AWS

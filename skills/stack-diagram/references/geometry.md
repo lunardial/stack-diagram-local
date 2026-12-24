@@ -31,11 +31,35 @@ So a node occupies roughly **132w × 100h**. All anchor math uses these numbers.
 - **Vertical edges** (node above node): connect **box bottom to tile top** — from `y = topY_upper + 100` down to `y = topY_lower - 4` (or upward, reversed). Never draw from tile bottom (`topY+60`) through the label text.
 - **Elbow edges** (different row AND column): run the vertical segment in an x-corridor free of node boxes; run the horizontal segment in the clear band between rows (`topY_lower - 40 .. topY_lower - 10`). Crossing another *edge* is normal diagram practice; crossing a *node box* is not.
 - **Several edges on one face** (up to 4 leaving or entering the same side): space them **16px apart, centered on that face's midpoint**, so they read as one bundle from one node. On a side face: 2 edges at `y = topY+22, topY+38`, 3 at `topY+14, topY+30, topY+46`. On the bottom (box bottom) or top (tile top): `x = centerX ± 8`, or `centerX − 16, centerX, centerX + 16`. Closer than 16px and the ~10px arrowheads touch; spread to the tile's corners, or past them beside the label, and the lines no longer look like they share a node. Order the ports so the lines don't cross: a line that turns off first takes the outer port on the side it turns to (fanning right to targets stacked below, the top port goes straight to the highest target and the bottom port turns down first). Keep the 16px pitch on the parallel run (the outer line turns 16px before the next one), and put each label where its line runs alone, after the lines split.
+- **Fan-out to targets stacked below** (the case that most often goes wrong): the *lowest* port turns *first* and goes to the *lowest* target. App at cx 300, top 100; targets at cx 640, tops 240 and 380:
+  ```
+  app→lower   M334 138 H450 V410 H606    (lower port, turns first)
+  app→upper   M334 122 H466 V270 H606    (upper port, turns 16px later)
+  ```
+  The other way round, the lines cross right beside the app. Label the bundle once, not once per line.
+- An edge may enter a group only to reach something in it. Route a monitoring or deploy line around the groups it has nothing to do with, at least 16px from their borders.
+- Leave a node's bottom vertically. A horizontal run right under the role text looks like an underline.
+- An arrow points *at* its node: the last stretch into a tile's top is vertical, into its side horizontal. The same goes for the first stretch.
+- Prefer a short line that crosses an unrelated one to a detour around the whole canvas.
+- A relation with no direction (VNet peering, replication both ways) gets an arrowhead at both ends: add `marker-start="url(#ar)"`.
 - Leave a 4–6px gap between line end and the boundary; arrowheads (`marker-end`) supply the touch.
 
 Two layers of defense are built into the template — keep them:
 1. Edge labels use `paint-order: stroke` with a paper-colored stroke (halo), so lines under them stay readable.
 2. Node name/role text is wrapped in `<span>`s with paper background, so an unavoidable crossing line disappears behind the text instead of striking through it.
+
+## Placing a large diagram
+
+With more than about 8 nodes, place them so that the lines come out short, before drawing any. This arrangement works for a cloud app with a private network:
+
+- **Main path left to right on one row**: user, edge service (outside the region), app, network integration, endpoints, data services. The endpoints and data services are columns, one row per service.
+- **Asynchronous work goes down the app's own column**: app, queue, worker, so those lines are straight.
+- **Monitoring sits at the bottom of that same column**; its lines use a corridor 60-100px left of the column.
+- **CI/CD sits above the app**, outside the cloud group; its line to the app is straight, the one to the worker uses the same corridor, 16-20px away from the monitoring line.
+- **A write-back from the worker to a data service** runs under the network box and up on its right side.
+- **A peered or shared network** goes below or beside the network it joins, near enough for a short line.
+
+Coordinates that work (tile tops; canvas 1480x1410): app column cx 510 with app 400, queue 600, worker 990, monitoring 1180; network integration cx 800, top 400; endpoints cx 1050 and data services cx 1290, tops 400, 540, 680, 820; CI/CD cx 510, top 24. Cloud `left:200 top:196 w:1254 h:1188`, region `400 244 1030 1116`, VNet `686 292 488 702`, its subnets `710 340 180 210` and `950 340 200 630`, second VNet `960 1120 180 210`.
 
 ## Edge classes and labels
 
