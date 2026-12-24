@@ -14,7 +14,7 @@ Produces engineering-drawing-style architecture diagrams: official icons on whit
 ## Requirements
 
 - Python 3.9+, standard library only
-- Playwright + Chromium for `render_png.py` and `to_drawio.py` (often preinstalled; they open a local file and need no network)
+- Playwright with Chromium, Chrome or Edge for `render_png.py` and `to_drawio.py` (they open a local file and need no network). On the user's machine Playwright belongs in a virtual environment. Run these two scripts with the first Python that has it: `.venv` in the working folder, then `~/.venvs/stack-diagram`, then the current one (`bin/python`, on Windows `Scripts\python.exe`). **Never `pip install` into the global Python.**
 - The vendor packs the diagram needs in `assets/packs/` (`azure.json`, `aws.json`, `gcp.json`). If one is missing, `pick_icons.py` says so: tell the user which pack is missing and draw that node with a Lucide pictogram and its full name meanwhile. Don't stop the diagram.
 
 ## Workflow
@@ -106,7 +106,7 @@ Checklist while looking at it:
 
 Fix and re-render until clean. This loop is cheap; shipping a diagram with overlapping text is not.
 
-**No browser** (the script prints `NO BROWSER`): in a sandbox without network, such as Microsoft 365 Copilot's, don't try to install one, and don't draw a substitute image with another tool. Check the draft by arithmetic instead: list every node box, group box and edge segment and test them against the rules in `references/geometry.md`. Then deliver the HTML and say that it wasn't checked visually and that PNG and draw.io output aren't available there. On the user's own machine, tell them the setup command from the script's docstring and let them run it.
+**No browser** (the script prints `NO BROWSER`): in a sandbox without network, such as Microsoft 365 Copilot's, don't try to install one, and don't draw a substitute image with another tool. Check the draft by arithmetic instead: list every node box, group box and edge segment and test them against the rules in `references/geometry.md`. Then deliver the HTML and say that it wasn't checked visually and that PNG and draw.io output aren't available there. On the user's own machine, give them the virtual environment commands from the script's docstring and let them run them.
 
 ## Step 6: Deliver
 

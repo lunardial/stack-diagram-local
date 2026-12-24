@@ -58,6 +58,24 @@ It can also draw the system in a repository. It reads the infra config (Bicep, C
 
 > Draw the architecture of this repo.
 
+### PNG and draw.io output
+
+HTML needs only Python. PNG and draw.io files also need Playwright, which goes in a virtual environment so that your global Python stays clean. Once per machine:
+
+```bash
+# macOS / Linux
+python3 -m venv ~/.venvs/stack-diagram
+~/.venvs/stack-diagram/bin/python -m pip install playwright
+```
+
+```powershell
+# Windows (PowerShell)
+python -m venv $HOME\.venvs\stack-diagram
+& $HOME\.venvs\stack-diagram\Scripts\python.exe -m pip install playwright
+```
+
+The skill looks for a `.venv` in the working folder first, then for this one. It uses your installed Chrome or Edge; if you have neither, run the same Python with `-m playwright install chromium`. This setup needs the network; drawing doesn't. To undo it, delete the `stack-diagram` folder in `.venvs`.
+
 ### GitHub Copilot
 
 Works with agent mode in VS Code, the Copilot CLI and the Copilot cloud agent. Copy the folder, with the packs built in it, to one of these places:
