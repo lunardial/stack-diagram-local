@@ -15,6 +15,8 @@ All three vendors offer their icons for architecture diagrams and documentation.
 - A VNet belongs to one region, so it goes inside the region.
 - Global services like Front Door stay outside the region.
 - App Service sits outside the VNet unless it runs in an App Service Environment. A PaaS service reached through a private endpoint can sit inside the VNet with `private endpoint` as its role.
+- App Service or Functions with VNet integration: put a node `VNet integration` (`azure/subnet`, role `outbound`) in the integration subnet and run the path through it: app -> VNet integration -> each private endpoint -> its service. Never leave the subnet empty or stop the path there.
+- VNet peering works both ways: an arrowhead at each end.
 - Widen a node whose full name would wrap (`left:<centerX-76>px; width:152px`).
 
 ## AWS
