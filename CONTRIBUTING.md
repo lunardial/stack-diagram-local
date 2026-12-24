@@ -17,6 +17,6 @@ python3 tools/check_local.py
 
 ## Testing a change
 
-The scripts need Python 3.9+ and use only the standard library; `render_png.py` and `to_drawio.py` also need Playwright with Chromium. Test a change the way the agent works in `SKILL.md`: pick icons, build the HTML, render the PNGs, and look at them. Don't commit the PNGs.
+The scripts need Python 3.9+ and use only the standard library; `render_png.py` and `to_drawio.py` also need Playwright with Chromium, Chrome or Edge, in a virtual environment (see the README). Test a change the way the agent works in `SKILL.md`: pick icons, build the HTML, render the PNGs, and look at them. Don't commit the PNGs.
 
 If the change touches packaging, run `python3 tools/pack_skill.py` and check its report.

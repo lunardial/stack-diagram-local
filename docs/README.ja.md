@@ -58,6 +58,24 @@ Azure・AWS・Google Cloud の構成図を、各社の公式アイコンで描�
 
 > このリポジトリの構成図を描いて。
 
+### PNG と draw.io を使うとき
+
+HTML だけなら Python があれば作れます。PNG と draw.io ファイルには Playwright も必要です。グローバルの Python を汚さないよう、仮想環境（venv）に入れます。1台につき1回だけ実行してください。
+
+```bash
+# macOS / Linux
+python3 -m venv ~/.venvs/stack-diagram
+~/.venvs/stack-diagram/bin/python -m pip install playwright
+```
+
+```powershell
+# Windows（PowerShell）
+python -m venv $HOME\.venvs\stack-diagram
+& $HOME\.venvs\stack-diagram\Scripts\python.exe -m pip install playwright
+```
+
+スキルは作業フォルダの `.venv` を先に探し、なければこの venv を使います。ブラウザは PC の Chrome か Edge を使います。どちらもない場合は、同じ Python で `-m playwright install chromium` を実行してください。ネット接続が必要なのはこの準備だけで、作図には不要です。やめるときは `.venvs` の中の `stack-diagram` フォルダを消すだけです。
+
 ### GitHub Copilot
 
 VS Code のエージェントモード、Copilot CLI、Copilot cloud agent で使えます。パックを作った状態のフォルダを、次のどちらかにコピーします。

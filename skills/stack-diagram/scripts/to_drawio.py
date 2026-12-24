@@ -322,7 +322,7 @@ def main():
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        sys.exit("playwright not installed: see setup notes in render_png.py")
+        sys.exit(f"NO BROWSER: playwright is not installed for {sys.executable}. See the virtual environment setup in render_png.py")
     with sync_playwright() as p:
         b = launch(p)
         page = b.new_page()

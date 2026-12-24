@@ -12,9 +12,15 @@ Default behavior:
 --full-page          screenshots the whole page instead
 --single             capture only the document as authored (no theme toggling)
 
-Setup if Playwright is missing:
-  pip install playwright
-  python3 -m playwright install --with-deps chromium
+Setup if Playwright is missing (always in a virtual environment, never in the global Python):
+  macOS / Linux
+    python3 -m venv ~/.venvs/stack-diagram
+    ~/.venvs/stack-diagram/bin/python -m pip install playwright
+  Windows (PowerShell)
+    python -m venv $HOME\\.venvs\\stack-diagram
+    & $HOME\\.venvs\\stack-diagram\\Scripts\\python.exe -m pip install playwright
+Then run this script with that environment's python. An installed Chrome or Edge is used as it is;
+without either, also run that python with: -m playwright install chromium
 Sandboxed hosts without root, if launch fails on a missing shared library (e.g. libXdamage.so.1):
   apt-get download libxdamage1 && dpkg -x libxdamage1_*.deb /tmp/libs
   (this script auto-adds /tmp/libs/usr/lib/*/ to LD_LIBRARY_PATH when that folder exists)
@@ -75,7 +81,8 @@ def main():
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        sys.exit("NO BROWSER: playwright not installed (setup notes in this script's docstring).\n"
+        sys.exit(f"NO BROWSER: playwright is not installed for {sys.executable}.\n"
+                 "Use a virtual environment that has it (setup notes in this script's docstring).\n"
                  "The built HTML is still complete. See \"No browser\" in SKILL.md, Step 5.")
 
     def shoot(page, path):
