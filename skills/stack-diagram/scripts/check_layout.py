@@ -5,10 +5,11 @@ Usage:
   python3 check_layout.py DRAFT_OR_BUILT.html
 
 Reads the coordinates of the groups, nodes, edges and edge labels and prints
-  - CONNECTIONS: every edge as "from -> to", to compare with what the user asked for
+  - CONNECTIONS: every edge as "number from -> to" with its path, to compare with what the user asked for
   - FIX:   faults to repair (an edge through text or through a group it has nothing to do with,
-           two edges of one node crossing, a label on a line or border, overlaps, clipping...)
-  - LOOK:  things that may be right but deserve a second look
+           two edges of one node crossing, a label on a line or border, overlaps, clipping...),
+           each with the coordinates it happens at
+  - LOOK:  things that are often right; no need to repair them
 Exit code 1 when there is anything to FIX. Text widths are estimates, so keep a few pixels spare.
 """
 import html.parser, pathlib, re, sys, unicodedata
@@ -69,12 +70,14 @@ class Reader(html.parser.HTMLParser):
                 self.canvas = box[2], box[3]
         elif tag == "div" and "group" in cls and {"left", "top", "width", "height"} <= style.keys():
             kind, item = "group", {"text": "", "cls": cls, "icon": False,
+                                   "parent": next((o for _, k, o in reversed(self.stack) if k == "group"), None),
                                    "box": (style["left"], style["top"], style["left"] + style["width"],
                                            style["top"] + style["height"])}
             self.groups.append(item)
         elif tag == "div" and "node" in cls and {"left", "top"} <= style.keys():
             kind, item = "node", {"name": "", "role": "", "x": style["left"], "y": style["top"],
-                                  "w": style.get("width", NODE_W)}
+                                  "w": style.get("width", NODE_W),
+                                  "parent": next((o for _, k, o in reversed(self.stack) if k == "group"), None)}
             self.nodes.append(item)
         elif "g-label" in cls or "name" in cls or "role" in cls:
             kind = "g-label" if "g-label" in cls else "name" if "name" in cls else "role"
@@ -146,7 +149,7 @@ def hits(seg, box, pad=0.0):
 
 
 def cross(s, t):
-    """'cross' at one point, 'overlap' along a stretch, or None."""
+    """('cross', point), ('overlap', point) along a stretch, or None."""
     (ax, ay), (bx, by) = s
     (cx, cy), (dx, dy) = t
     rx, ry, qx, qy = bx - ax, by - ay, dx - cx, dy - cy
@@ -155,11 +158,30 @@ def cross(s, t):
         if abs((cx - ax) * ry - (cy - ay) * rx) > 1.5 * max(abs(rx) + abs(ry), 1):
             return None
         i = 0 if abs(rx) >= abs(ry) else 1
-        shared = min(max(s[0][i], s[1][i]), max(t[0][i], t[1][i])) - max(min(s[0][i], s[1][i]), min(t[0][i], t[1][i]))
-        return "overlap" if shared > 6 else None
+        start = max(min(s[0][i], s[1][i]), min(t[0][i], t[1][i]))
+        if min(max(s[0][i], s[1][i]), max(t[0][i], t[1][i])) - start <= 6:
+            return None
+        return "overlap", ((start, ay) if i == 0 else (ax, start))
     u = ((cx - ax) * qy - (cy - ay) * qx) / den
     v = ((cx - ax) * ry - (cy - ay) * rx) / den
-    return "cross" if -1e-6 <= u <= 1 + 1e-6 and -1e-6 <= v <= 1 + 1e-6 else None
+    if -1e-6 <= u <= 1 + 1e-6 and -1e-6 <= v <= 1 + 1e-6:
+        return "cross", (ax + u * rx, ay + u * ry)
+    return None
+
+
+def beside(s, t):
+    """Gap between two parallel straight segments that run side by side for more than 40px, or None."""
+    for i in (0, 1):
+        j = 1 - i
+        if abs(s[0][j] - s[1][j]) < 1 and abs(t[0][j] - t[1][j]) < 1:
+            run = min(max(s[0][i], s[1][i]), max(t[0][i], t[1][i])) - max(min(s[0][i], s[1][i]), min(t[0][i], t[1][i]))
+            if run > 40:
+                return abs(s[0][j] - t[0][j])
+    return None
+
+
+def at(box):
+    return f"(x {box[0]:.0f}-{box[2]:.0f}, y {box[1]:.0f}-{box[3]:.0f})"
 
 
 def meet(a, b, gap=0.0):
@@ -189,6 +211,13 @@ def check(source):
     fix, look = [], []
     if not r.nodes:
         return [], ["no .node elements with left/top found: is this a diagram made from assets/template.html?"], []
+
+    # every left/top is measured from the canvas; inside another group the browser adds the two up
+    for o in r.groups + r.nodes:
+        if o["parent"]:
+            what = f"group {o['text'].strip()!r}" if "box" in o else f"node {o['name'].strip()}"
+            fix.append(f"{what}: its <div> is written inside the <div> of group {o['parent']['text'].strip()!r}, so the "
+                       "browser shifts it. Close every group's </div> right after its g-label and keep the coordinates")
 
     for n in r.nodes:
         n["name"], n["role"] = n["name"].strip(), n["role"].strip()
@@ -227,10 +256,18 @@ def check(source):
         if not e["segs"]:
             continue
         e["a"], e["b"] = owner(e["pts"][0]), owner(e["pts"][-1])
-        e["id"] = f"{e['a']['id'] if e['a'] else '?'} -> {e['b']['id'] if e['b'] else '?'}"
+        e["id"] = f"e{len(edges) + 1} {e['a']['id'] if e['a'] else '?'} -> {e['b']['id'] if e['b'] else '?'}"
         for end, p in (("start", e["pts"][0]), ("end", e["pts"][-1])):
             if not owner(p):
                 fix.append(f"edge {e['id']}: its {end} ({p[0]:g}, {p[1]:g}) touches no node or group")
+        for end, o, (tip, back) in (("start", e["a"], e["segs"][0]), ("end", e["b"], e["segs"][-1][::-1])):
+            if o and "tile" in o:
+                size = max(abs(tip[0] - back[0]), abs(tip[1] - back[1]))
+                ahead = tip[0] + (tip[0] - back[0]) / size * 30, tip[1] + (tip[1] - back[1]) / size * 30
+                if not (hits((tip, ahead), o["tile"]) or hits((tip, ahead), o["words"])):
+                    fix.append(f"edge {e['id']}: its {end} ({tip[0]:g}, {tip[1]:g}) runs past {o['id']} instead of pointing "
+                               f"at it; make the {'first' if end == 'start' else 'last'} stretch vertical at x {o['tile'][0]:.0f}-{o['tile'][2]:.0f}, or "
+                               f"horizontal at y {o['tile'][1]:.0f}-{o['tile'][3]:.0f}")
         edges.append(e)
 
     # a label belongs to the closest edge
@@ -240,27 +277,32 @@ def check(source):
             return min(dist(c, (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])))
                        for a, b in e["segs"])
         t["edge"] = min(edges, key=gap, default=None)
+        if t["edge"] and min(dist((min(max(c[0], t["box"][0]), t["box"][2]), c[1]),
+                                  (min(a[0], b[0]) - (c[0] - t["box"][0]), min(a[1], b[1]),
+                                   max(a[0], b[0]) + (c[0] - t["box"][0]), max(a[1], b[1])))
+                             for a, b in t["edge"]["segs"]) > 24:
+            fix.append(f"label {t['id']!r} {at(t['box'])}: is far from every edge; put it right beside the line it names")
 
     for e in edges:
         for n in r.nodes:
             if any(hits(s, n["tile"], -1) for s in e["segs"]):
-                fix.append(f"edge {e['id']}: runs through the icon of {n['id']}")
+                fix.append(f"edge {e['id']}: runs through the icon of {n['id']} {at(n['tile'])}")
             elif any(hits(s, n["words"], -2) for s in e["segs"]):
-                fix.append(f"edge {e['id']}: runs through the text under {n['id']}")
+                fix.append(f"edge {e['id']}: runs through the text under {n['id']} {at(n['words'])}")
             elif any(abs(a[1] - b[1]) < 1 and -2 <= a[1] - n["words"][3] < 12 and
                      min(max(a[0], b[0]), n["words"][2]) - max(min(a[0], b[0]), n["words"][0]) > 16 for a, b in e["segs"]):
                 fix.append(f"edge {e['id']}: runs just under the text of {n['id']} and looks like an underline; "
                            "leave the node vertically, or use a side of its tile")
         for g in r.groups:
             if any(hits(s, g["label"], 2) for s in e["segs"]):
-                fix.append(f"edge {e['id']}: runs through the group label {g['id']!r}")
+                fix.append(f"edge {e['id']}: runs through the group label {g['id']!r} {at(g['label'])}")
             ends = [e["pts"][0], e["pts"][-1]]
             if e["a"] is g or e["b"] is g or any(within(p, g["box"]) for p in ends):
                 continue
             if any(o and "box" in o and holds(g["box"], o["box"]) for o in (e["a"], e["b"])):
                 continue
             if any(hits(s, g["box"], -1) for s in e["segs"]):
-                fix.append(f"edge {e['id']}: passes through group {g['id']!r}, where it neither starts nor ends; "
+                fix.append(f"edge {e['id']}: passes through group {g['id']!r} {at(g['box'])}, where it neither starts nor ends; "
                            "route it around")
         for a, b in e["segs"]:
             for g in r.groups:
@@ -273,22 +315,25 @@ def check(source):
                     fix.append(f"edge {e['id']}: runs along the border of group {g['id']!r}, under 10px away")
     for i, e in enumerate(edges):
         for f in edges[i + 1:]:
-            kinds = {cross(s, t) for s in e["segs"] for t in f["segs"]}
+            kinds = dict(filter(None, (cross(s, t) for s in e["segs"] for t in f["segs"])))
+            spot = {k: f"at ({p[0]:.0f}, {p[1]:.0f})" for k, p in kinds.items()}
             shared = [o for o in (e["a"], e["b"]) if o and (o is f["a"] or o is f["b"])]
             if "overlap" in kinds:
-                fix.append(f"edges {e['id']} and {f['id']}: lie on top of each other")
-            elif "cross" in kinds and shared:
-                fix.append(f"edges {e['id']} and {f['id']}: cross although both touch {shared[0]['id']}; "
+                fix.append(f"edges {e['id']} and {f['id']}: lie on top of each other {spot['overlap']}")
+            elif any(0 < (beside(s, t) or 0) < 10 for s in e["segs"] for t in f["segs"]):
+                fix.append(f"edges {e['id']} and {f['id']}: run side by side under 10px apart; keep 16px")
+            if "cross" in kinds and shared and "overlap" not in kinds:
+                fix.append(f"edges {e['id']} and {f['id']}: cross {spot['cross']} although both touch {shared[0]['id']}; "
                            "swap their ports or the order in which they turn")
-            elif "cross" in kinds:
-                look.append(f"edges {e['id']} and {f['id']}: cross")
+            elif "cross" in kinds and "overlap" not in kinds:
+                look.append(f"edges {e['id']} and {f['id']}: cross {spot['cross']}")
     for i, t in enumerate(r.labels):
         for e in edges:
             if any(hits(s, t["box"], -1) for s in e["segs"]):
-                fix.append(f"label {t['id']!r}: sits on the edge {e['id']}")
+                fix.append(f"label {t['id']!r} {at(t['box'])}: sits on the edge {e['id']}")
         for g in r.groups:
             if meet(t["box"], g["box"]) and not holds(g["box"], t["box"]):
-                fix.append(f"label {t['id']!r}: sits on the border of group {g['id']!r}")
+                fix.append(f"label {t['id']!r} {at(t['box'])}: sits on the border of group {g['id']!r} {at(g['box'])}")
             if meet(t["box"], g["label"]):
                 fix.append(f"label {t['id']!r}: overlaps the group label {g['id']!r}")
         for n in r.nodes:
@@ -300,11 +345,11 @@ def check(source):
     for i, n in enumerate(r.nodes):
         for m in r.nodes[i + 1:]:
             if meet(n["box"], m["box"]):
-                fix.append(f"nodes {n['id']} and {m['id']}: overlap")
+                fix.append(f"nodes {n['id']} {at(n['box'])} and {m['id']} {at(m['box'])}: overlap")
         for g in r.groups:
             inner = (g["box"][0] + 4, g["box"][1] + 4, g["box"][2] - 4, g["box"][3] - 4)
             if meet(n["box"], g["box"], 4) and not holds(inner, n["box"]):
-                fix.append(f"node {n['id']}: touches the border of group {g['id']!r}")
+                fix.append(f"node {n['id']} {at(n['box'])}: touches the border of group {g['id']!r} {at(g['box'])}")
             if meet(n["box"], g["label"]):
                 fix.append(f"node {n['id']}: overlaps the group label {g['id']!r}")
         if not any(n is o for e in edges for o in (e["a"], e["b"])):
@@ -330,7 +375,7 @@ def check(source):
     names = []
     for e in edges:
         text = ", ".join(t["id"] for t in r.labels if t["edge"] is e)
-        names.append(e["id"] + (f"  [{text}]" if text else "") + ("  (dashed)" if "dash" in e["cls"] else ""))
+        names.append(e["id"] + (f"  [{text}]" if text else "") + ("  (dashed)" if "dash" in e["cls"] else "") + f"  d=\"{e['d']}\"")
     return list(dict.fromkeys(fix)), list(dict.fromkeys(look)), names
 
 
@@ -342,7 +387,7 @@ def main():
     fix, look, names = check(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
     print(f"CONNECTIONS ({len(names)}): is every one the user asked for here, and nothing else?")
     print("\n".join("  " + x for x in names))
-    for title, items in (("FIX", fix), ("LOOK", look)):
+    for title, items in (("FIX", fix), ("LOOK, no repair needed", look)):
         if items:
             print(f"{title} ({len(items)}):")
             print("\n".join("  " + x for x in items))

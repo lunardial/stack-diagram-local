@@ -185,6 +185,8 @@ path.aws { stroke: var(--color-ink); stroke-width:1.6; fill:none; }
          AWS groups: "group aws" (AWS Cloud), or add region | az | vpc | private | public
          Google Cloud groups: "group gcp", or add region | vpc | subnet | zone
          Azure groups: "group azure", or add rg | region | vnet | subnet | zone
+         every group is a direct child of .canvas, also one drawn inside another: all coordinates are measured
+         from the canvas, and a <div> inside a group's <div> would be shifted. Outer groups come first
          geometry rules: references/geometry.md -->
     <div class="group ga" style="left:252px; top:60px; width:325px; height:210px;">
       <div class="g-label"><img src="%%ICON_vendor%%" alt="">Vendor Cloud</div>

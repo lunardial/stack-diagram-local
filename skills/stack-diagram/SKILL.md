@@ -22,7 +22,7 @@ Produces engineering-drawing-style architecture diagrams: official icons on whit
 1. Settle the content (nodes, groups, edges)
 2. Pick icons: `scripts/pick_icons.py`
 3. Plan coordinates: read `references/geometry.md`
-4. Write the draft from `assets/template.html`, check it with `scripts/check_layout.py` until it prints `OK`, then build: `scripts/build.py`
+4. Write the draft from `assets/template.html`, check it with `scripts/check_layout.py`, then build: `scripts/build.py`
 5. **Render a PNG and look at it** before delivering
 6. Deliver in the requested format(s)
 
@@ -75,11 +75,11 @@ Read `references/geometry.md` for the coordinate system, spacing constants, and,
 Copy `assets/template.html`, replace the sample GROUPS / EDGES / NODES / header sections with yours (the template's markup doubles as format documentation), then inline the assets. Set `lang` on `<html>` to the language of the diagram's labels (`en` by default; `ja` for Japanese so browsers pick Japanese glyph variants). Two options the template already carries: a **dark variant** (`data-theme="dark"` on `<html>`; tiles stay white so logos survive, and arrowheads and legend swatches follow the tokens), and a "deploy to platform X" edge where X is a group, not a node: point the arrow at the most representative node *inside* the group and label the edge (`deploy`).
 
 ```bash
-python3 scripts/check_layout.py my-diagram.html      # repeat until it prints OK
+python3 scripts/check_layout.py my-diagram.html      # repair and repeat, 3 rounds at most
 python3 scripts/build.py my-diagram.html <icons-dir> out.html --fonts <skill>/assets/fonts
 ```
 
-`check_layout.py` finds crossed ports, edges through text or unrelated groups, labels on lines and borders, overlaps and empty groups from the coordinates alone, so it works without a browser. **Repair everything under `FIX`** by moving coordinates, never by deleting a connection. Compare `CONNECTIONS` with your list from Step 1 and add what is missing. Read `LOOK` and keep what is intended (two unrelated edges may cross).
+`check_layout.py` finds crossed ports, edges through text or unrelated groups, labels on lines and borders, overlaps and empty groups from the coordinates alone, so it works without a browser. **Repair everything under `FIX`** by moving coordinates, never by deleting a connection; each line gives the coordinates, so don't write code to find them. Repair all of them in one edit, then check again. **Stop after 3 rounds**: deliver what you have and tell the user what is left under `FIX`. Compare `CONNECTIONS` with your list from Step 1 and add what is missing. `LOOK` needs no repair (two unrelated edges may cross; that beats a long detour).
 
 Icons are referenced in markup as `%%ICON_<name>%%`; fonts as `%%FONT_DISPLAY%%` (Geist) / `%%FONT_JBM%%` (JetBrains Mono), read from `assets/fonts/fonts.json`. The build fails loudly on unresolved tokens. Keep every color and font behind the CSS custom properties already in the template: tweak the tokens, not scattered values. The diagram has no footer; don't add credits or links to it.
 
@@ -113,7 +113,7 @@ Checklist while looking at it:
 
 Fix and re-render until clean. This loop is cheap; shipping a diagram with overlapping text is not.
 
-**No browser** (the script prints `NO BROWSER`): in a sandbox without network, such as Microsoft 365 Copilot's, don't try to install one, and don't draw a substitute image with another tool. Check the draft by arithmetic instead: `check_layout.py` must print `OK` (Step 4). Then deliver the HTML and say that it wasn't checked visually and that PNG and draw.io output aren't available there. On the user's own machine, give them the virtual environment commands from the script's docstring and let them run them.
+**No browser** (the script prints `NO BROWSER`): in a sandbox without network, such as Microsoft 365 Copilot's, don't try to install one, and don't draw a substitute image with another tool. Check the draft by arithmetic instead: rely on `check_layout.py` (Step 4). Then deliver the HTML and say that it wasn't checked visually and that PNG and draw.io output aren't available there. On the user's own machine, give them the virtual environment commands from the script's docstring and let them run them.
 
 ## Step 6: Deliver
 
