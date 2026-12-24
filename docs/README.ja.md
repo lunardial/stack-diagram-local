@@ -44,6 +44,28 @@ Azure・AWS・Google Cloud の構成図を、各社の公式アイコンで描�
 
    `skills/stack-diagram/assets/packs/azure.json`（他社なら `aws.json`、`gcp.json`）ができます。パックに入るのはサービス・製品の SVG だけで、中身はそのままです。zip に入っている PDF やスライドは入りません。各社がアイコンを更新したら、もう一度実行してください。
 
+<details>
+<summary>Azure をコマンドでダウンロードする</summary>
+
+公式ページではダウンロードの前に利用条件への同意を求められますが、コマンドだとその画面を通りません。先に[公式ページ](https://learn.microsoft.com/azure/architecture/icons/)で条件を読んでから実行してください。要点は、用途が構成図・研修資料・ドキュメントであること、切り抜き・反転・回転をしないこと、自分の製品を表すために使わないことです。
+
+```powershell
+# Windows（PowerShell）
+$zip = "$HOME\Downloads\Azure_Public_Service_Icons_V25.zip"
+curl.exe -fL -o $zip https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip
+python skills/stack-diagram/scripts/setup_icons.py $zip
+```
+
+```bash
+# macOS / Linux
+curl -fL -o ~/Downloads/Azure_Public_Service_Icons_V25.zip https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip
+python3 skills/stack-diagram/scripts/setup_icons.py ~/Downloads/Azure_Public_Service_Icons_V25.zip
+```
+
+V25 は2026年12月時点の最新版です。アドレスが使えなくなっていたら、公式ページで新しい版の番号を確認してください。
+
+</details>
+
 使わないベンダーのパックは作らなくてかまいません。図に必要なパックがない場合、スキルはそのことを伝え、その箱はピクトグラムで描きます。
 
 ## コーディングエージェントで使う

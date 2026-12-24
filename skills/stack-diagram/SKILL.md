@@ -33,7 +33,7 @@ From the user's list of technologies/services, decide:
 - **Nodes**: each service = one node (its full name + a short lowercase role like `http server`, `sql db`)
 - **Groups**: draw a box around things that share a runtime, vendor, network or repo (a cloud box containing a region and a VNet/VPC; a monorepo box for tooling). Nesting two levels deep is normal for cloud diagrams; deeper gets noisy. Write group labels in the brand's own casing.
 - **Edges**, three kinds:
-  - accent-colored solid = the primary request/data flow (one continuous path reads best)
+  - accent-colored solid = the primary request/data flow (one continuous path reads best; every edge of one path has the same color, from the first node to the last)
   - neutral solid = secondary internal connections
   - neutral dashed = dev-time / deploy-time relationships (CI, IaC deploy)
 
@@ -75,11 +75,11 @@ Read `references/geometry.md` for the coordinate system, spacing constants, and,
 Copy `assets/template.html`, replace the sample GROUPS / EDGES / NODES / header sections with yours (the template's markup doubles as format documentation), then inline the assets. Set `lang` on `<html>` to the language of the diagram's labels (`en` by default; `ja` for Japanese so browsers pick Japanese glyph variants). Two options the template already carries: a **dark variant** (`data-theme="dark"` on `<html>`; tiles stay white so logos survive, and arrowheads and legend swatches follow the tokens), and a "deploy to platform X" edge where X is a group, not a node: point the arrow at the most representative node *inside* the group and label the edge (`deploy`).
 
 ```bash
-python3 scripts/check_layout.py my-diagram.html      # repair and repeat, 3 rounds at most
+python3 scripts/check_layout.py my-diagram.html      # repair and repeat, 2 rounds at most
 python3 scripts/build.py my-diagram.html <icons-dir> out.html --fonts <skill>/assets/fonts
 ```
 
-`check_layout.py` finds crossed ports, edges through text or unrelated groups, labels on lines and borders, overlaps and empty groups from the coordinates alone, so it works without a browser. **Repair everything under `FIX`** by moving coordinates, never by deleting a connection; each line gives the coordinates, so don't write code to find them. Repair all of them in one edit, then check again. **Stop after 3 rounds**: deliver what you have and tell the user what is left under `FIX`. Compare `CONNECTIONS` with your list from Step 1 and add what is missing. `LOOK` needs no repair (two unrelated edges may cross; that beats a long detour).
+`check_layout.py` finds crossed ports, edges through text or unrelated groups, labels on lines and borders, overlaps and empty groups from the coordinates alone, so it works without a browser. **Repair everything under `FIX`** by moving coordinates, never by deleting a connection; each line gives the coordinates, so don't write code to find them. Repair all of them in one edit, then check again. **Stop after 2 rounds**: deliver what you have, tell the user what is left under `FIX`, and offer a draw.io file (Step 6) to finish it by hand. Compare `CONNECTIONS` with your list from Step 1 and add what is missing. `LOOK` needs no repair (two unrelated edges may cross; that beats a long detour), but take an easy improvement along while repairing.
 
 Icons are referenced in markup as `%%ICON_<name>%%`; fonts as `%%FONT_DISPLAY%%` (Geist) / `%%FONT_JBM%%` (JetBrains Mono), read from `assets/fonts/fonts.json`. The build fails loudly on unresolved tokens. Keep every color and font behind the CSS custom properties already in the template: tweak the tokens, not scattered values. The diagram has no footer; don't add credits or links to it.
 

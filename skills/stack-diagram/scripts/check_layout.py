@@ -284,6 +284,11 @@ def check(source):
             fix.append(f"label {t['id']!r} {at(t['box'])}: is far from every edge; put it right beside the line it names")
 
     for e in edges:
+        (x1, y1), (x2, y2) = e["pts"][0], e["pts"][-1]
+        direct = abs(x2 - x1) + abs(y2 - y1)
+        extra = sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for a, b in e["segs"]) - direct
+        if extra > 300 and extra > 0.3 * direct:
+            look.append(f"edge {e['id']}: takes a detour of {extra:.0f}px; another side of either node may be shorter")
         for n in r.nodes:
             if any(hits(s, n["tile"], -1) for s in e["segs"]):
                 fix.append(f"edge {e['id']}: runs through the icon of {n['id']} {at(n['tile'])}")
